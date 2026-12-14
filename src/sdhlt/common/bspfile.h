@@ -26,7 +26,9 @@
 // abitrary, 512Kb of string data should be plenty even with TFC FGD's
 
 #define MAX_MAP_PLANES      131072 // GoldSrc 32768 (g_engine->planes) // TODO: This can be larger, because although faces can only use plane 0~32767, clipnodes can use plane 0-65535. --vluzacn
-#define MAX_INTERNAL_MAP_PLANES (256*1024)
+// 2CWLDYS: hlcsg keeps planes for three sizes of body besides the drawn ones while it works; a map of many slanted
+// facets (adv_space_asteroid: 23,000) overran 256*1024 though the finished map holds 82,500 of MAX_MAP_PLANES
+#define MAX_INTERNAL_MAP_PLANES (2048*1024)
 // (from email): I have been building a rather complicated map, and using your latest 
 // tools (1.61) it seemed to compile fine.  However, in game, the engine was dropping
 // a lot of faces from almost every FUNC_WALL, and also caused a strange texture 
