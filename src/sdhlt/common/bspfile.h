@@ -219,8 +219,8 @@ typedef struct
 {
     int             planenum;
     int             children[2];                           // negative numbers are -(leafs+1), not nodes
-    short           mins[3];                               // for sphere culling
-    short           maxs[3];
+    float           mins[3];                               // for sphere culling; whole units, as BSP2 has them
+    float           maxs[3];                               // (a v30 file clamps them to int16 when written)
     int             firstface;
     int             numfaces;                              // counting both sides
 }
@@ -302,8 +302,8 @@ typedef struct
 {
     int             contents;
     int             visofs;                                // -1 = no visibility info
-    short           mins[3];                               // for frustum culling
-    short           maxs[3];
+    float           mins[3];                               // for frustum culling; whole units, as BSP2 has them
+    float           maxs[3];                               // (a v30 file clamps them to int16 when written)
     int             firstmarksurface;
     int             nummarksurfaces;
     byte            ambient_level[NUM_AMBIENTS];
@@ -432,7 +432,12 @@ extern int      g_numfaces;
 extern dface_t  g_dfaces[MAX_MAP_FACES];
 extern int      g_dfaces_checksum;
 
+// -worldextent: hlcsg takes brushes within +/- half of it. The tools' other fixed ranges and bound sentinels (the
+// base winding, hlbsp's and hlrad's BOGUS_RANGE) are WORLD_RANGE(n): n at the default, and grown in proportion past
+// it, so a wider map needs only -worldextent, given to every tool, and a map at the default compiles as before
+#define DEFAULT_WORLD_EXTENT 65536
 extern int      g_iWorldExtent;
+#define WORLD_RANGE(n) ((n) * (g_iWorldExtent > DEFAULT_WORLD_EXTENT ? (double)g_iWorldExtent / DEFAULT_WORLD_EXTENT : 1.0))
 
 extern int      g_numclipnodes;
 extern dclipnode_t g_dclipnodes[MAX_MAP_CLIPNODES];
@@ -552,8 +557,8 @@ extern const enginelimits_t* g_engine;
 typedef enum { FORMAT_AUTO, FORMAT_BSP30, FORMAT_BSP30EXT, FORMAT_BSP2 } bspformat_t;
 extern bspformat_t g_format;
 extern const char* FormatName(bspformat_t format);
-// -engine goldsrc|xash, -xash (the same as -engine xash) and -format bsp30|bsp30ext|bsp2: true when argv[i] was one,
-// i moved past its value; a value it does not know stops the tool
+// -engine goldsrc|xash, -xash (the same as -engine xash), -format bsp30|bsp30ext|bsp2 and -worldextent #: true when
+// argv[i] was one, i moved past its value; a value it does not know stops the tool
 extern bool     EngineOption(int argc, char** argv, int& i);
 extern void     dtexdata_init();
 extern void CDECL dtexdata_free();

@@ -1561,7 +1561,8 @@ static void     Usage(const char* paramWarning = 0, bool mapfileWarning = false)
     Log("    -nowadautodetect : Disable auto-detection of wadfiles\n");
 
 	Log("    -scale #         : Scale the world. Use at your own risk.\n");
-    Log("    -worldextent #   : Extend map geometry limits beyond +/-32768.\n");
+    Log("    -worldextent #   : Extend map geometry limits beyond +/-32768 (brushes within +/- half of it).\n"
+        "                       Give the same to hlbsp, hlvis and hlrad.\n");
     Log("    mapfile          : The mapfile to compile\n\n");
 
     if (paramWarning) Log("Unknown option \"%s\"", paramWarning);
@@ -1695,7 +1696,7 @@ static void     Settings()
 #ifdef HLCSG_GAMETEXTMESSAGE_UTF8
 	Log("convert game_text     [ %7s ] [ %7s ]\n", !g_noutf8? "on" : "off", !DEFAULT_NOUTF8? "on" : "off");
 #endif
-    Log("world extent          [ %7d ] [ %7d ]\n", g_iWorldExtent, 65536);
+    Log("world extent          [ %7d ] [ %7d ]\n", g_iWorldExtent, DEFAULT_WORLD_EXTENT);
 
     Log("\n");
 }
@@ -1760,11 +1761,6 @@ int             main(const int argc, char** argv)
             {
                 Usage();
             }
-        }
-
-        else if (!strcasecmp(argv[i], "-worldextent"))
-        {
-            g_iWorldExtent = atoi(argv[++i]);
         }
 
 		else if (!strcasecmp(argv[i], "-console"))

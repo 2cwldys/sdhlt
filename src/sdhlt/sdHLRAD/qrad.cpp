@@ -2839,6 +2839,7 @@ static void     Usage(const char* paramWarning = 0, bool mapfileWarning = false)
     Log("    -dump           : Dumps light patches to a file for hlrad debugging info\n\n");
     Log("    -texdata #      : Alter maximum texture memory limit (in kb)\n");
     Log("    -engine #       : goldsrc (GoldSrc's limits) or xash (Xash3D FWGS's); -xash is -engine xash\n");
+    Log("    -worldextent #  : the same as hlcsg's (default 65536), for a map past +/-32768\n");
     Log("    -format #       : bsp30, bsp30ext or bsp2, where the smallest that fits is not wanted\n");
     Log("    -lightdata #    : Alter maximum lighting memory limit (in kb)\n"); //lightdata
     Log("    -chart          : display bsp statitics\n");

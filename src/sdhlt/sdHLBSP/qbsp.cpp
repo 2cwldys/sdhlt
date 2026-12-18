@@ -768,8 +768,8 @@ static void     AddFaceToBounds(const face_t* const f, vec3_t mins, vec3_t maxs)
 // =====================================================================================
 static void     ClearBounds(vec3_t mins, vec3_t maxs)
 {
-    mins[0] = mins[1] = mins[2] = 99999;
-    maxs[0] = maxs[1] = maxs[2] = -99999;
+    mins[0] = mins[1] = mins[2] = WORLD_RANGE(99999);
+    maxs[0] = maxs[1] = maxs[2] = -WORLD_RANGE(99999);
 }
 
 // =====================================================================================
@@ -1165,8 +1165,8 @@ static bool     ProcessModel()
 //    Log("ProcessModel: %i (%i f)\n", modnum, model->numfaces);
 
 	g_hullnum = 0; //vluzacn
-	VectorFill (model->mins, 99999);
-	VectorFill (model->maxs, -99999);
+	VectorFill (model->mins, WORLD_RANGE(99999));
+	VectorFill (model->maxs, -WORLD_RANGE(99999));
 	{
 		if (surfs->mins[0] > surfs->maxs[0])
 		{
@@ -1396,6 +1396,7 @@ static void     Usage(const char* paramWarning = 0, bool mapfileWarning = false)
 	Log("    -noclipnodemerge: Don't optimize clipnodes\n");
     Log("    -texdata #     : Alter maximum texture memory limit  (kb)\n");
     Log("    -engine #      : goldsrc (GoldSrc's limits) or xash (Xash3D FWGS's); -xash is -engine xash\n");
+    Log("    -worldextent # : the same as hlcsg's (default 65536), for a map past +/-32768\n");
     Log("    -format #      : bsp30, bsp30ext or bsp2, where the smallest that fits is not wanted\n");
     Log("    -lightdata #   : Alter maximum lighting memory limit (kb)\n");
     Log("    -chart         : display bsp statitics\n");

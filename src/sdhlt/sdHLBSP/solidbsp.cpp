@@ -717,8 +717,8 @@ static void     CalcSurfaceInfo(surface_t* surf)
     //
     for (i = 0; i < 3; i++)
     {
-        surf->mins[i] = 99999;
-        surf->maxs[i] = -99999;
+        surf->mins[i] = WORLD_RANGE(99999);
+        surf->maxs[i] = -WORLD_RANGE(99999);
     }
 
 	surf->detaillevel = -1;

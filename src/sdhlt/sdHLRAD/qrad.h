@@ -224,7 +224,7 @@
 
 #define ALLSTYLES 64 // HL limit. //--vluzacn
 
-#define BOGUS_RANGE 131072
+#define BOGUS_RANGE WORLD_RANGE(131072.0) // the sky rays' length; grows with -worldextent past the default (bspfile.h)
 
 typedef struct
 {

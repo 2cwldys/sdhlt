@@ -55,7 +55,7 @@ The default shadow mode `1` will trace each triangle normally and supports trans
 - `-format bsp30|bsp30ext|bsp2` writes that layout instead of the smallest that fits: one map in one format whether or not it outgrows version 30. It is refused when the map does not fit it, and bsp30ext and bsp2 are refused without `-engine xash`.
 
 #### CSG
-- `-worldextent #` extends the world geometry limit, increase this if you get "brush outside world" errors. Default value of `65536` allows geometry in the range of `+/-32768`. Entities are limited to `+/-8192` by the engine.
+- `-worldextent #` extends the world geometry limit, increase this if you get "brush outside world" errors. Default value of `65536` allows geometry in the range of `+/-32768`. Entities are limited to `+/-8192` by the engine. Give the same `-worldextent` to BSP, VIS and RAD: their own fixed ranges (the base winding, BSP's clip cell, RAD's sky rays) grow with it past the default and are unchanged at it. With `-engine xash` and BSP2, node and leaf bounds are written as floats, so they are not cut at `+/-32767` as a version 30 file's are.
 
 #### BSP
 - `-nohull3` disables generating clip hull 3, used for crouching and small pushables.
