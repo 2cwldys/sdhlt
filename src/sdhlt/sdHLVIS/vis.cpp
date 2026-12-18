@@ -1264,6 +1264,7 @@ static void     Usage(const char* paramWarning = 0, bool mapfileWarning = false)
 #endif
     Log("    -texdata #      : Alter maximum texture memory limit (in kb)\n");
     Log("    -engine #       : goldsrc (GoldSrc's limits) or xash (Xash3D FWGS's); -xash is -engine xash\n");
+    Log("    -worldextent #  : the same as hlcsg's (default 65536), for a map past +/-32768\n");
     Log("    -format #       : bsp30, bsp30ext or bsp2, where the smallest that fits is not wanted\n");
     Log("    -lightdata #    : Alter maximum lighting memory limit (in kb)\n"); //lightdata //--vluzacn
     Log("    -chart          : display bsp statitics\n");

@@ -50,6 +50,15 @@ bool            EngineOption(int argc, char** argv, int& i)
         g_engine = &s_xash;
         return true;
     }
+    if (!strcasecmp(argv[i], "-worldextent"))
+    {
+        if (i + 1 >= argc || atoi(argv[i + 1]) <= 0)
+        {
+            Error("-worldextent needs a size above 0 (default %d: brushes within +/-%d)", DEFAULT_WORLD_EXTENT, DEFAULT_WORLD_EXTENT / 2);
+        }
+        g_iWorldExtent = atoi(argv[++i]);
+        return true;
+    }
     if (strcasecmp(argv[i], "-engine") && strcasecmp(argv[i], "-format"))
     {
         return false;
@@ -118,7 +127,7 @@ int             g_numfaces;
 dface_t         g_dfaces[MAX_MAP_FACES];
 int             g_dfaces_checksum;
 
-int				g_iWorldExtent = 65536; // ENGINE_ENTITY_RANGE; // -worldextent // seedee
+int				g_iWorldExtent = DEFAULT_WORLD_EXTENT; // ENGINE_ENTITY_RANGE; // -worldextent (EngineOption) // seedee
 
 int             g_numclipnodes;
 dclipnode_t     g_dclipnodes[MAX_MAP_CLIPNODES];
@@ -356,8 +365,8 @@ static void     SwapBSPFile(const bool todisk)
         g_dnodes[i].planenum = LittleLong(g_dnodes[i].planenum);
         for (j = 0; j < 3; j++)
         {
-            g_dnodes[i].mins[j] = LittleShort(g_dnodes[i].mins[j]);
-            g_dnodes[i].maxs[j] = LittleShort(g_dnodes[i].maxs[j]);
+            g_dnodes[i].mins[j] = LittleFloat(g_dnodes[i].mins[j]);
+            g_dnodes[i].maxs[j] = LittleFloat(g_dnodes[i].maxs[j]);
         }
         g_dnodes[i].children[0] = LittleLong(g_dnodes[i].children[0]);
         g_dnodes[i].children[1] = LittleLong(g_dnodes[i].children[1]);
@@ -373,8 +382,8 @@ static void     SwapBSPFile(const bool todisk)
         g_dleafs[i].contents = LittleLong(g_dleafs[i].contents);
         for (j = 0; j < 3; j++)
         {
-            g_dleafs[i].mins[j] = LittleShort(g_dleafs[i].mins[j]);
-            g_dleafs[i].maxs[j] = LittleShort(g_dleafs[i].maxs[j]);
+            g_dleafs[i].mins[j] = LittleFloat(g_dleafs[i].mins[j]);
+            g_dleafs[i].maxs[j] = LittleFloat(g_dleafs[i].maxs[j]);
         }
 
         g_dleafs[i].firstmarksurface = LittleLong(g_dleafs[i].firstmarksurface);
@@ -497,8 +506,8 @@ static void     LoadLeafsAndNodes(const dheader_t* const header)
             g_dleafs[i].visofs = l[i].visofs;
             for (j = 0; j < 3; j++)
             {
-                g_dleafs[i].mins[j] = (short)l[i].mins[j];
-                g_dleafs[i].maxs[j] = (short)l[i].maxs[j];
+                g_dleafs[i].mins[j] = l[i].mins[j];
+                g_dleafs[i].maxs[j] = l[i].maxs[j];
             }
             g_dleafs[i].firstmarksurface = l[i].firstmarksurface;
             g_dleafs[i].nummarksurfaces = l[i].nummarksurfaces;
@@ -512,8 +521,8 @@ static void     LoadLeafsAndNodes(const dheader_t* const header)
             g_dnodes[i].children[1] = n[i].children[1];
             for (j = 0; j < 3; j++)
             {
-                g_dnodes[i].mins[j] = (short)n[i].mins[j];
-                g_dnodes[i].maxs[j] = (short)n[i].maxs[j];
+                g_dnodes[i].mins[j] = n[i].mins[j];
+                g_dnodes[i].maxs[j] = n[i].maxs[j];
             }
             g_dnodes[i].firstface = n[i].firstface;
             g_dnodes[i].numfaces = n[i].numfaces;
@@ -735,6 +744,12 @@ static void     V30Overflows(char* out, int size)
     }
 }
 
+// A node's or leaf's bound in a v30 file: int16, so clamped to +/-32767 (BSP2 keeps the float as it is)
+static short    BoundToShort(float v)
+{
+    return (short)qmax(-32767, qmin((int)v, 32767));
+}
+
 static void     AddLeafs(dheader_t* header, FILE* bspfile)
 {
     int i, j;
@@ -765,8 +780,8 @@ static void     AddLeafs(dheader_t* header, FILE* bspfile)
         l[i].visofs = g_dleafs[i].visofs;
         for (j = 0; j < 3; j++)
         {
-            l[i].mins[j] = g_dleafs[i].mins[j];
-            l[i].maxs[j] = g_dleafs[i].maxs[j];
+            l[i].mins[j] = BoundToShort(g_dleafs[i].mins[j]);
+            l[i].maxs[j] = BoundToShort(g_dleafs[i].maxs[j]);
         }
         l[i].firstmarksurface = (unsigned short)g_dleafs[i].firstmarksurface;
         l[i].nummarksurfaces = (unsigned short)g_dleafs[i].nummarksurfaces;
@@ -807,8 +822,8 @@ static void     AddNodes(dheader_t* header, FILE* bspfile)
         n[i].children[1] = (short)g_dnodes[i].children[1];
         for (j = 0; j < 3; j++)
         {
-            n[i].mins[j] = g_dnodes[i].mins[j];
-            n[i].maxs[j] = g_dnodes[i].maxs[j];
+            n[i].mins[j] = BoundToShort(g_dnodes[i].mins[j]);
+            n[i].maxs[j] = BoundToShort(g_dnodes[i].maxs[j]);
         }
         n[i].firstface = (unsigned short)g_dnodes[i].firstface;
         n[i].numfaces = (unsigned short)g_dnodes[i].numfaces;

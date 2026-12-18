@@ -227,8 +227,8 @@ static bool     isInvalidHull(const brushhull_t* const hull)
     int             x = 0;
     bface_t*        face;
 
-    vec3_t          mins = { 99999.0, 99999.0, 99999.0 };
-    vec3_t          maxs = { -99999.0, -99999.0, -99999.0 };
+    vec3_t          mins = { WORLD_RANGE(99999.0), WORLD_RANGE(99999.0), WORLD_RANGE(99999.0) };
+    vec3_t          maxs = { -WORLD_RANGE(99999.0), -WORLD_RANGE(99999.0), -WORLD_RANGE(99999.0) };
 
     for (face = hull->faces; face; face = face->next)
     {
